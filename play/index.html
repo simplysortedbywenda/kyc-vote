@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Secret vote</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff6e3;background:radial-gradient(ellipse at 15% -5%,#5a1d1f 0,transparent 45%),radial-gradient(ellipse at 90% 0%,#1f4a36 0,transparent 55%),#0c1b16;padding-bottom:2rem}
+.lights{height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24'%3E%3Cpath d='M0 3 Q30 21 60 3' fill='none' stroke='%237da58a' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0/60px 24px;position:relative;overflow:hidden}
+.lights i{position:absolute;top:13px;width:9px;height:14px;border-radius:50% 50% 45% 45%/40% 40% 62% 62%;background:var(--c);box-shadow:0 0 9px 2px var(--c);animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.5}to{opacity:1}}
+main{width:min(32rem,100% - 1.5rem);margin:1.2rem auto;padding:1.3rem 1.2rem 1.1rem;border-radius:1rem;background:#13271fe6;border:2px solid #f4c86a66;position:relative;overflow:hidden}
+main:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#b3232b,#f4c86a,#2f8a4e,#f4c86a,#b3232b)}
+.label{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#f4c86a;font-weight:800;margin:.2rem 0}
+h1{font:700 clamp(1.7rem,7vw,2.5rem)/1.08 Georgia,"Times New Roman",serif;margin:.4rem 0 1rem}
+button{font:650 1.05rem system-ui,sans-serif;color:#fff6e3;text-align:left;background:#173528;border:2px solid #f4c86a4d;border-radius:.7rem;display:flex;gap:.7rem;align-items:center;width:100%;padding:.95rem 1rem;margin:.55rem 0;min-height:56px;cursor:pointer}
+button strong{display:inline-grid;place-items:center;width:2rem;height:2rem;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#a5171e 70%);color:#fff6e3;border:2px solid #f4c86a}
+button[aria-pressed=true]{background:#f4c86a;color:#1b1206;border-color:#ffe3a8;box-shadow:0 0 16px #f4c86a66}
+button:focus-visible{outline:3px solid #ffe3a8;outline-offset:3px}
+#status{color:#ffe3a8;min-height:1.5rem;font-weight:600}
+.room{font-size:.8rem;color:#c9dccf;margin-top:1rem}
+.secret{font-size:.85rem;color:#c9dccf}
+body.gal{color:#fff0f6;background:radial-gradient(ellipse at 15% -5%,#7a1f45 0,transparent 45%),radial-gradient(ellipse at 90% 0%,#5c1838 0,transparent 55%),#2a0f1f}
+.gal main{background:#3a1529e6;border-color:#ff9ec466}.gal main:before{background:linear-gradient(90deg,#b3164f,#ff9ec4,#ffd6e6,#ff9ec4,#b3164f)}
+.gal .label{color:#ff9ec4}.gal button{background:#4a1b34;border-color:#ff9ec44d;color:#fff0f6}
+.gal button strong{background:radial-gradient(circle at 35% 30%,#ff8fb3,#b3164f 70%);border-color:#ffd6e6;color:#fff}
+.gal button[aria-pressed=true]{background:#ff9ec4;color:#2a0f1f;border-color:#ffd6e6;box-shadow:0 0 16px #ff9ec466}
+.gal #status{color:#ffd6e6}.gal .room,.gal .secret{color:#f3c6d8}
+.gal .lights{background:none;display:flex;justify-content:space-around;height:30px}.gal .lights i{display:none}.gal .lights span{font-size:18px;text-shadow:0 0 10px currentColor}
+.gal #code{border-color:#ff9ec4!important;background:#2a0f1f!important;color:#fff0f6!important}
+body.baby{color:#fdf6ec;background:radial-gradient(ellipse at 15% -5%,#4e3a30 0,transparent 45%),radial-gradient(ellipse at 90% 0%,#3c3128 0,transparent 55%),#1e1915}
+.baby main{background:#29221ce6;border-color:#eac69066}.baby main:before{background:linear-gradient(90deg,#c9b89c,#eac690,#f8e6c6,#eac690,#c9b89c)}
+.baby .label{color:#eac690}.baby button{background:#342b23;border-color:#eac6904d;color:#fdf6ec}
+.baby button strong{background:radial-gradient(circle at 35% 30%,#e3ba7a,#a77b48 70%);border-color:#f8e6c6;color:#fff}
+.baby button[aria-pressed=true]{background:#eac690;color:#2a2018;border-color:#f8e6c6;box-shadow:0 0 16px #eac69066}
+.baby #status{color:#f8e6c6}.baby .room,.baby .secret{color:#e6d9c6}
+.baby .lights{background:none;display:flex;justify-content:space-around;height:30px}.baby .lights i{display:none}.baby .lights span{font-size:18px;text-shadow:0 0 10px currentColor}
+.baby #code{border-color:#eac690!important;background:#1b1612!important;color:#fdf6ec!important}
+.baby button,.baby #code{border-radius:999px}.baby button{border-radius:1rem}.baby h1{font-family:ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;letter-spacing:-.01em}
+body.snug{color:#fbf3ee;background:radial-gradient(ellipse at 15% -5%,#3e5675 0,transparent 45%),radial-gradient(ellipse at 90% 0%,#2c3d55 0,transparent 55%),#1b2636}
+.snug main{background:#223047e6;border-color:#f4b39366}.snug main:before{background:linear-gradient(90deg,#8fa9c8,#f4b393,#fbe0cf,#f4b393,#8fa9c8)}
+.snug .label{color:#f4b393}.snug button{background:#2c3d55;border-color:#f4b3934d;color:#fbf3ee}
+.snug button strong{background:radial-gradient(circle at 35% 30%,#f7c2a6,#d9825c 70%);border-color:#fbe0cf;color:#fff}
+.snug button[aria-pressed=true]{background:#f4b393;color:#1b2636;border-color:#fbe0cf;box-shadow:0 0 16px #f4b39366}
+.snug #status{color:#fbe0cf}.snug .room,.snug .secret{color:#d6e0ec}
+.snug .lights{background:none;display:flex;justify-content:space-around;height:30px}.snug .lights i{display:none}.snug .lights span{font-size:18px;text-shadow:0 0 10px currentColor}
+.snug #code{border-color:#f4b393!important;background:#162030!important;color:#fbf3ee!important}
+.snug button,.snug #code{border-radius:999px}.snug button{border-radius:1rem}.snug h1{font-family:ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;letter-spacing:-.01em}
+</style>
+</head>
+<body>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<main>
+<p class="label" id="label">Sleigh or Nay? · Secret vote</p>
+<h1 id="prompt">Connecting…</h1>
+<div id="options"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="secret">Your vote is private. Only the totals appear on the big screen.</p>
+<p class="room" id="room"></p>
+</main>
+<script>
+'use strict';
+const DB = 'https://know-your-crowd-votes-default-rtdb.firebaseio.com';
+const SIGNUP = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp', TOKEN = 'https://securetoken.googleapis.com/v1/token', CONFIG = '../config.json';
+// Each phone signs in on its own (no account, nothing to type) so it can cast one vote per question in this room.
+let siteKey = '', me = null;
+try { me = JSON.parse(localStorage.getItem('kyc-auth') || 'null'); } catch {}
+async function loadKey() { if (siteKey) return siteKey; const r = await fetch(CONFIG, { cache: 'no-store' }); const j = await r.json(); if (typeof j.apiKey !== 'string' || !j.apiKey) throw Error('setup'); return (siteKey = j.apiKey); }
+async function token() {
+  const key = await loadKey(), now = Date.now();
+  if (me && me.idToken && me.exp > now + 300000) return me.idToken;
+  if (me && me.refresh) {
+    const r = await fetch(TOKEN + '?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(me.refresh) });
+    if (r.ok) { const t = await r.json(); me = { uid: t.user_id, idToken: t.id_token, refresh: t.refresh_token, exp: now + Number(t.expires_in || 3600) * 1000 }; }
+    else if (r.status >= 500) throw Error('net'); else me = null;
+  }
+  if (!me || !me.idToken || me.exp <= now + 300000) {
+    const r = await fetch(SIGNUP + '?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+    if (!r.ok) throw Error('net');
+    const t = await r.json(); me = { uid: t.localId, idToken: t.idToken, refresh: t.refreshToken, exp: now + Number(t.expiresIn || 3600) * 1000 };
+  }
+  try { localStorage.setItem('kyc-auth', JSON.stringify(me)); } catch {}
+  return me.idToken;
+}
+const room = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+const $ = id => document.getElementById(id);
+const EDITIONS = { gal: { cls: 'gal', label: 'Love It or Leave It? · Secret vote', title: 'Love It or Leave It?', sym: '♥', cols: ['#ff5c8a','#ffd6e6','#ff9ec4','#e0115f'] }, baby: { cls: 'baby', label: 'Coo or Boo? · Secret vote', title: 'Coo or Boo?', sym: '▼', cols: ['#eac690','#f3bcc8','#c9dcc2','#f8e6c6'] }, snug: { cls: 'snug', label: 'Snuggle or Struggle? · Secret vote', title: 'Snuggle or Struggle?', sym: '☾', cols: ['#f4b393','#a9c1dc','#fbe0cf','#7f9cc0'] } };
+let ed = null, edKey = '';
+function setEd(key) { if (ed || !EDITIONS[key]) return; ed = EDITIONS[key]; edKey = key; document.body.classList.add(ed.cls); $('label').textContent = ed.label; document.title = 'Secret vote | ' + ed.title; drawLights(); }
+function drawLights() { const c = ['#ff5a52','#ffcf5a','#5fd68a','#6cc4ff','#fff4d6']; let h = ''; for (let n = 0; n < 12; n++) h += '<i style="left:' + (n * 60 + 25) + 'px;--c:' + c[n % 5] + ';animation-delay:' + (n * 0.37 % 2).toFixed(2) + 's"></i>'; $('lights').innerHTML = ed ? Array.from({length:12},(_,i)=>'<span style="color:'+ed.cols[i%4]+'">'+ed.sym+'</span>').join('') : h; }
+const statusEl = $('status'), optionsEl = $('options'), promptEl = $('prompt');
+drawLights(); setEd(new URLSearchParams(location.search).get('t'));
+let guest;
+try { guest = localStorage.getItem('kyc-voter'); if (!guest) { guest = Array.from(crypto.getRandomValues(new Uint8Array(10)), n => n.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kyc-voter', guest); } }
+catch { guest = Date.now().toString(36) + Math.random().toString(36).slice(2); }
+let round = null, mine = null, sending = false;
+const myVoteKey = k => 'kyc-vote-' + room + '-' + k;
+function draw() {
+  optionsEl.replaceChildren();
+  if (!round || !round.open) {
+    promptEl.textContent = 'Waiting for the next vote';
+    statusEl.textContent = 'Keep this page open. The question appears here when voting opens.';
+    return;
+  }
+  promptEl.textContent = round.text || 'Cast your vote';
+  try { const saved = localStorage.getItem(myVoteKey(round.key)); mine = saved === null ? null : Number(saved); } catch {}
+  (round.options || []).forEach((label, i) => {
+    const b = document.createElement('button'), s = document.createElement('strong');
+    s.textContent = 'ABC'[i];
+    b.append(s, document.createTextNode(label));
+    b.setAttribute('aria-pressed', String(i === mine));
+    b.addEventListener('click', () => vote(round.key, i));
+    optionsEl.append(b);
+  });
+  statusEl.textContent = mine === null ? 'Tap one answer.' : 'Vote received. You can change it until voting closes.';
+}
+async function vote(key, i) {
+  if (sending) return;
+  sending = true;
+  try {
+    const t = await token();
+    const r = await fetch(DB + '/hostrooms/' + room + '/votes/' + key + '/' + me.uid + '.json?auth=' + encodeURIComponent(t), { method: 'PUT', body: JSON.stringify(i) });
+    if (!r.ok) throw Error(r.status === 401 ? 'Voting for this question has closed.' : 'Vote could not be sent. Try again.');
+    if (round && round.key === key && round.open) {
+      mine = i;
+      try { localStorage.setItem(myVoteKey(key), String(i)); } catch {}
+      [...optionsEl.children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+      statusEl.textContent = 'Vote received. You can change it until voting closes.';
+      navigator.vibrate?.(30);
+    }
+  } catch (e) { statusEl.textContent = e.message === 'setup' ? 'Phone voting isn\u2019t set up yet. Please use a paper ballot.' : e.message === 'net' || !e.message || e instanceof TypeError ? 'Vote could not be sent. Check your internet and try again.' : e.message; }
+  finally { sending = false; }
+}
+function apply(next) {
+  if (next && next.ed) setEd(next.ed);
+  const changed = JSON.stringify(next) !== JSON.stringify(round);
+  round = next;
+  if (changed) draw();
+}
+async function poll() {
+  try {
+    const r = await fetch(DB + '/hostrooms/' + room + '/round.json', { cache: 'no-store' });
+    if (!r.ok) throw Error();
+    apply(await r.json());
+  } catch { statusEl.textContent = 'Connection lost. Check your internet and keep this page open.'; }
+}
+if (!room) {
+  promptEl.textContent = 'Enter your room code';
+  statusEl.textContent = 'It\u2019s the 6-character code on the big screen.';
+  const f = document.createElement('form');
+  f.innerHTML = '<input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="Room code" placeholder="ABC123" style="font:700 1.6rem system-ui;letter-spacing:.2em;text-transform:uppercase;width:100%;padding:.7rem 1rem;border-radius:.7rem;border:2px solid #f4c86a;background:#0c1b16;color:#fff6e3;text-align:center"><button type="submit" style="justify-content:center;font-weight:800">Join the vote</button>';
+  f.addEventListener('submit', e => { e.preventDefault(); const c = f.querySelector('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.search = '?r=' + c + (edKey ? '&t=' + edKey : ''); else statusEl.textContent = 'Room codes have 6 letters and numbers.'; });
+  optionsEl.append(f);
+} else {
+  $('room').textContent = 'Room ' + room;
+  let streaming = false;
+  try {
+    const es = new EventSource(DB + '/hostrooms/' + room + '/round.json');
+    const onData = ev => { streaming = true; try { const d = JSON.parse(ev.data); if (d.path === '/') apply(d.data); else poll(); } catch {} };
+    es.addEventListener('put', onData);
+    es.addEventListener('patch', () => poll());
+    es.onerror = () => { streaming = false; };
+  } catch {}
+  poll();
+  token().catch(() => {});
+  setInterval(() => { if (!streaming) poll(); }, 2000);
+}
+</script>
+</body>
+</html>
