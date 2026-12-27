@@ -104,6 +104,7 @@ const myVoteKey = k => 'kyc-vote-' + room + '-' + k, teamKey = 'kyc-cb-team-' + 
 let myTeam = (() => { try { const v = localStorage.getItem(teamKey); return v === null ? null : Number(v); } catch { return null; } })();
 const teams = () => (round && Array.isArray(round.teams)) ? round.teams : [];
 const joined = () => Number.isInteger(myTeam) && myTeam >= 0 && myTeam < teams().length;
+let momLate = false, momSeen = null;   // 2.0.6: mom's last tap was refused or didn't send, this Mommy Knows Best round
 const isMom = () => !!(round && round.guest && me && round.guest === me.uid);
 const momName = () => (round && round.mom) || 'Mom-to-be';
 // "mom-to-be" never splits across two lines
@@ -112,7 +113,8 @@ const nb = x => String(x || '').replace(/\b([Mm]om)-to-be\b/g, '$1\u2011to\u2011
 function waiting() {
   const ok = 'You’re connected. Keep this page open.', mom = momName();
   if (!round) return ['', 'Waiting for the host to start', 'If this lasts, check that room ' + room + ' matches the big screen.'];
-  if (isMom() && round.stage === 'momlocked') return ['🤫', 'Your answer is locked in. Don’t give it away!', 'Teams are guessing what you picked.'];
+  if (isMom() && round.stage === 'mom' && !round.open) return ['🔒', 'The host is locking your answer…', 'Keep this page open.'];
+  if (isMom() && round.stage === 'momlocked') return momLate ? ['🔒', 'Your last tap came too late, so the answer you sent before it is locked in. Don’t give it away!', 'Teams are guessing what you picked.'] : ['🤫', 'Your answer is locked in. Don’t give it away!', 'Teams are guessing what you picked.'];
   switch (round.stage) {
     case 'welcome': return ['🎉', 'You’re in! Look at the big screen.', 'The first question appears here when voting opens.'];
     case 'vote': return ['🔒', 'Votes are locked. Look at the big screen!', ok];
@@ -164,6 +166,7 @@ function drawTeamLine() {
 }
 const doneText = () => isMom() && round.stage === 'mom' ? 'Answer sent. You can change it until the host locks it.' : 'Vote received. You can change it until voting closes.';
 function draw() {
+  if (isMom() && round.stage === 'mom' && round.key !== momSeen) { momSeen = round.key; momLate = false; }
   optionsEl.replaceChildren(); mine = null;
   const momTurn = !!round && round.open && round.stage === 'mom';
   const voting = !!round && round.open && (momTurn ? isMom() : round.stage !== 'mom');
@@ -188,7 +191,7 @@ function draw() {
     promptEl.textContent = nb((momTurn ? round.gq : round.text) || 'Cast your vote');
     $('secret').textContent = momTurn ? 'Only your phone shows these buttons. Your answer stays hidden until the big reveal.' : 'Your vote is private. Only the totals appear on the big screen.';
     voteButtons(momTurn ? round.gopts : round.options);
-    statusEl.textContent = mine === null ? momTurn ? 'Tap your honest answer.' : 'Tap one answer.' : doneText();
+    statusEl.textContent = mine === null ? momTurn ? (momLate ? 'Your last tap didn’t go through. Tap your answer again.' : 'Tap your honest answer.') : 'Tap one answer.' : momTurn && momLate ? 'Your last tap didn’t go through. The highlighted answer is the one that counts. Tap again to change it.' : doneText();
     drawTeamLine();
     return;
   }
@@ -240,18 +243,21 @@ async function joinTeam(i) {
 async function vote(key, i) {
   if (sending) return;
   sending = true;
+  const momTap = isMom() && round.stage === 'mom';
   try {
     const t = await token();
     const r = await fetch(DB + '/hostrooms/' + room + '/votes/' + key + '/' + me.uid + '.json?auth=' + encodeURIComponent(t), { method: 'PUT', body: JSON.stringify(i) });
     if (!r.ok) throw Error(r.status === 401 ? 'Voting for this question has closed.' : 'Vote could not be sent. Try again.');
     try { localStorage.setItem(myVoteKey(key), String(i)); } catch {}
+    if (momTap) momLate = false;
     if (round && round.key === key && round.open) {
       mine = i;
       [...optionsEl.children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
       statusEl.textContent = doneText();
       navigator.vibrate?.(30);
     }
-  } catch (e) { statusEl.textContent = e.message === 'setup' ? 'Phone voting isn\u2019t set up yet. Please use a paper ballot.' : e.message === 'net' || !e.message || e instanceof TypeError ? 'Vote could not be sent. Check your internet and try again.' : e.message; }
+  } catch (e) { if (momTap && e.message !== 'setup') { momLate = true; statusEl.textContent = /closed/.test(e.message) ? 'Too late: the host is locking your answer. The answer you sent before this tap counts.' : 'Your answer didn’t send. Check your internet and tap again.'; return; }
+    statusEl.textContent = e.message === 'setup' ? 'Phone voting isn\u2019t set up yet. Please use a paper ballot.' : e.message === 'net' || !e.message || e instanceof TypeError ? 'Vote could not be sent. Check your internet and try again.' : e.message; }
   finally { sending = false; }
 }
 function apply(next) {
