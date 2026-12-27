@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" data-look="snug">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="sos-phone" content="1">
+<title>Snuggle or Struggle? | Your phone</title>
+<script>/* start in the host's look, so nothing else flashes first */
+(l => { if (/^(snug|neutral|gingham|blush|coed)$/.test(l || '')) document.documentElement.dataset.look = l; })(new URLSearchParams(location.search).get('l'));</script>
+<style>
+:root{--bg:#1b2636;--card:#223047;--tile:#2c3d55;--ink:#fbf3ee;--soft:#c3d0e0;--a1:#f4b393;--a2:#8fa9c8;--line:#4a6184;--on:#f4b393;--onink:#1b2636;--bad:#ffb3a4;color-scheme:dark}
+[data-look=neutral]{--bg:#f7f2e8;--card:#fffdf7;--tile:#fff;--ink:#2f3a33;--soft:#59645b;--a1:#8aa58a;--a2:#c9a14a;--line:#d9cfba;--on:#2f3a33;--onink:#fffdf7;--bad:#a24b3c;color-scheme:light}
+[data-look=gingham]{--bg:#eef4fb;--card:#fff;--tile:#fff;--ink:#1f3552;--soft:#4f627b;--a1:#6f9ccf;--a2:#f2b84b;--line:#c6d6ea;--on:#1f3552;--onink:#fff;--bad:#a24b3c;color-scheme:light}
+[data-look=blush]{--bg:#fbf1ef;--card:#fffaf9;--tile:#fff;--ink:#4a2f35;--soft:#785a60;--a1:#d99aa5;--a2:#b98a5a;--line:#ecd0cc;--on:#4a2f35;--onink:#fff;--bad:#a24b3c;color-scheme:light}
+[data-look=coed]{--bg:#efeeea;--card:#fbfaf7;--tile:#fff;--ink:#26292d;--soft:#575b61;--a1:#d9734e;--a2:#e3b23c;--line:#cfd0c9;--on:#26292d;--onink:#fff;--bad:#a24b3c;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);transition:background .3s}
+body{margin:0;min-height:100vh;min-height:100dvh;font:1.05rem/1.45 ui-rounded,"Arial Rounded MT Bold",Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding:max(.8rem,env(safe-area-inset-top)) .9rem max(.9rem,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-weight:800;font-size:.95rem;width:min(32rem,100%);margin:0 auto .6rem}
+.top b{color:var(--a1)}
+.badge{background:var(--a2);color:#1b2636;border-radius:999px;padding:.15rem .7rem;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+main{width:min(32rem,100%);margin:0 auto;background:var(--card);border:2px solid var(--line);border-top:6px solid var(--a1);border-radius:1.2rem;padding:1.1rem 1.05rem 1.2rem}
+.step{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--soft);margin:0 0 .3rem}
+h1{font-size:clamp(1.45rem,6.4vw,2.1rem);line-height:1.15;margin:.1rem 0 .6rem;overflow-wrap:anywhere}
+p{margin:.45rem 0}
+.quiet{color:var(--soft);font-size:.95rem}
+#status{font-weight:700;min-height:1.5rem}
+#status.bad,.bad{color:var(--bad)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opt{display:flex;gap:.75rem;align-items:center;width:100%;min-height:58px;text-align:left;font-weight:700;font-size:1.08rem;background:var(--tile);border:2px solid var(--line);border-radius:1rem;padding:.8rem .9rem;margin:.55rem 0;overflow-wrap:anywhere}
+.opt i{font-style:normal;flex:none;width:2.1rem;height:2.1rem;display:grid;place-items:center;border-radius:50%;background:var(--a1);color:#1b2636;font-weight:900}
+.opt[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.opt.wait{opacity:.65}
+.opt:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:4px solid var(--a2);outline-offset:2px}
+.teams{border-top:2px dashed var(--line);margin-top:1rem;padding-top:.7rem}
+.teams h2{font-size:1.1rem;margin:0 0 .5rem}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.tg button{min-height:54px;border:2px solid var(--line);background:var(--tile);border-radius:1rem;font-weight:800;padding:.5rem .6rem;overflow-wrap:anywhere}
+.tg button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.link{background:none;border:0;text-decoration:underline;padding:.5rem;color:var(--soft);font-weight:700}
+.buzz{display:block;width:min(15rem,72vw);aspect-ratio:1;margin:1rem auto;border-radius:50%;border:8px solid var(--a2);background:var(--a1);color:#1b2636;font-size:2.5rem;font-weight:900;letter-spacing:.04em;box-shadow:0 9px 0 rgba(0,0,0,.28);touch-action:manipulation}
+.buzz:active{transform:translateY(6px);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.buzz:disabled{opacity:.5;font-size:1.5rem;box-shadow:none;transform:none}
+.big{font-size:3rem;line-height:1;margin:.2rem 0 .5rem}
+footer{width:min(32rem,100%);margin:auto auto 0;padding-top:.9rem;display:flex;justify-content:space-between;gap:1rem;color:var(--soft);font-size:.92rem}
+footer b{color:var(--ink);letter-spacing:.1em}
+#net{width:min(32rem,100%);margin:0 auto .6rem;background:var(--tile);border:2px solid var(--bad);border-radius:.9rem;padding:.5rem .8rem;font-weight:700}
+[hidden]{display:none!important}
+#code{font:900 1.7rem ui-rounded,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;width:100%;padding:.7rem;border-radius:1rem;border:2px solid var(--line);background:var(--tile);color:var(--ink)}
+.go{width:100%;min-height:56px;border:0;border-radius:1rem;background:var(--on);color:var(--onink);font-weight:900;margin-top:.7rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><span style="white-space:nowrap">Snuggle <b>or</b> Struggle?</span><span class="badge" id="badge" hidden></span></div>
+<div id="net" role="alert" hidden>Connection lost. Keep this page open; it will come back by itself.</div>
+<main>
+<p class="step" id="step">Welcome</p>
+<h1 id="title" aria-live="polite">Connecting…</h1>
+<div id="body"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="team"></div>
+</main>
+<footer><span id="room"></span><span id="pcode"></span></footer>
+<noscript>This page needs JavaScript to show the questions.</noscript>
+<script>
+'use strict';
+/* Snuggle or Struggle? phone page. Works with the game from V2.1.1 on (online.js and extras.js describe the rooms).
+   It reads public round messages, and writes one number from 0 to 2 per question under this phone's own anonymous id. */
+const DB = 'https://know-your-crowd-votes-default-rtdb.firebaseio.com';
+const SIGNUP = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp', TOKEN = 'https://securetoken.googleapis.com/v1/token', CONFIG = '../config.json';
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+const room = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+
+/* ---- one anonymous sign-in for everything this phone sends ---- */
+let siteKey = '', me = null, signing = null;
+try { me = JSON.parse(store.get('kyc-auth') || 'null'); } catch {}
+async function loadKey() { if (siteKey) return siteKey; const r = await fetch(CONFIG, { cache: 'no-store' }); const j = await r.json(); if (typeof j.apiKey !== 'string' || !j.apiKey) throw Error('setup'); return (siteKey = j.apiKey); }
+function token(fresh) { return signing || (signing = getToken(fresh).finally(() => { signing = null; })); }
+async function getToken(fresh) {
+  const key = await loadKey(), now = Date.now();
+  if (!fresh && me && me.idToken && me.exp > now + 300000) return me.idToken;
+  if (me && me.refresh) {
+    const r = await fetch(TOKEN + '?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(me.refresh) });
+    if (r.ok) { const t = await r.json(); me = { uid: t.user_id, idToken: t.id_token, refresh: t.refresh_token, exp: now + Number(t.expires_in || 3600) * 1000 }; store.set('kyc-auth', JSON.stringify(me)); return me.idToken; }
+    if (r.status >= 500) throw Error('net');
+    me = null;
+  }
+  const r = await fetch(SIGNUP + '?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+  if (!r.ok) throw Error('net');
+  const t = await r.json(); me = { uid: t.localId, idToken: t.idToken, refresh: t.refreshToken, exp: now + Number(t.expiresIn || 3600) * 1000 };
+  store.set('kyc-auth', JSON.stringify(me));
+  return me.idToken;
+}
+
+/* ---- rooms: the same sums as the game's online.js ---- */
+const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function sideRoom(room, c) {
+  let h = 2166136261, x = String(room) + '/' + c, out = '';
+  for (let i = 0; i < 6; i++) {
+    for (const ch of x + i) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    h ^= h >>> 13; h = Math.imul(h, 1540483477) >>> 0; h ^= h >>> 15;
+    out += ROOM_CHARS[(h >>> 0) % ROOM_CHARS.length];
+  }
+  return out;
+}
+const phoneTag = uid => sideRoom(uid, 'phone') + sideRoom(uid, 'more');
+const R = c => c === 'main' ? room : sideRoom(room, c);
+async function readRound(c) { const r = await fetch(DB + '/hostrooms/' + R(c) + '/round.json', { cache: 'no-store' }); if (!r.ok) throw Error('net'); return r.json(); }
+/* Send one number. 'ok' = stored; 'late' = the question had closed; 'fail' = it never got there. */
+async function send(c, key, value) {
+  for (let go = 0; go < 2; go++) {
+    let r;
+    try { const t = await token(go === 1); r = await fetch(DB + '/hostrooms/' + R(c) + '/votes/' + key + '/' + me.uid + '.json?auth=' + encodeURIComponent(t), { method: 'PUT', body: JSON.stringify(value) }); }
+    catch (e) { return e && e.message === 'setup' ? 'setup' : 'fail'; }
+    if (r.ok) return 'ok';
+    if (r.status !== 401 && r.status !== 403) return 'fail';
+    // refused: closed, or this phone's sign-in ran out? Look before saying "too late".
+    let now; try { now = await readRound(c); } catch { return 'fail'; }
+    if (!now || !now.open || now.key !== key) return 'late';
+  }
+  return 'fail';
+}
+
+/* ---- what this phone knows ---- */
+let lockedKey = ''; // the question the host is locking right now
+let st = null, names = [], main = null, ask = null, streaming = false, lastGood = 0, joinedKey = '', team = null, teamBusy = false, teamNote = '', changing = false;
+const answers = {}; // per question on this phone: { sent, want, busy, note, bad }
+const A = (c, key) => answers[c + key] || (answers[c + key] = (() => { const s = store.get('kyc-vote-' + R(c) + '-' + key); return { sent: s === null ? null : Number(s), want: null, busy: false, note: '', bad: false }; })());
+let buzz = { key: '', state: '', note: '' };
+const parentNo = () => !st || !st.a || !me || !me.uid ? -1 : st.a.indexOf(phoneTag(me.uid));
+const phase = () => (st ? st.p : '');
+/* The laptop repeats its message every 15 seconds. If the message is still the same one after 100 seconds of looking,
+   the laptop is gone (closed, offline, or in a new room), and this phone stops taking anything only the laptop can use. */
+const QUIET = 100000; let beat = null, beatAt = 0, away = false;
+function heard(r) { const t = r && r.t; if (!t) return; if (t !== beat) { beat = t; beatAt = Date.now(); away = false; } else if (Date.now() - beatAt > QUIET && !['basic', 'moved', 'end'].includes(phase())) away = true; }
+/* What this phone was in the middle of when the laptop went back to basic voting: shown until the next vote. */
+let cut = null; // { parent, tapped, buzz }
+
+async function tap(c, key, i) {
+  const a = A(c, key); a.want = i; a.note = 'Sending…'; a.bad = false; show();
+  if (a.busy) return; // the newest tap is sent as soon as the one on its way is done
+  a.busy = true;
+  while (a.want !== null) {
+    const v = a.want; const got = await send(c, key, v);
+    if (got === 'ok') { a.sent = v; store.set('kyc-vote-' + R(c) + '-' + key, String(v)); if (a.want === v) { a.want = null; a.note = ''; navigator.vibrate && navigator.vibrate(30); } }
+    else {
+      a.want = null; a.bad = true;
+      const parent = c !== 'main';
+      a.note = got === 'late' ? (a.sent === null ? (parent ? 'That tap came too late, so no answer from this phone was counted. The host will sort it out with you.' : 'That tap came too late. Voting had already closed.') : 'That last tap came too late. Your earlier answer is the one that counts.')
+        : got === 'setup' ? 'Phone voting isn’t working right now. Please tell the host.'
+        : a.sent === null ? 'That didn’t send. Check your internet, then tap your answer again.' : 'That change didn’t send. Your earlier answer still counts. Check your internet, then tap again.';
+      a.late = got === 'late';
+    }
+  }
+  a.busy = false; show(); refresh();
+}
+async function pickTeam(i) {
+  if (teamBusy || !st) return; teamBusy = true; teamNote = 'Saving…'; const g = st.g, big = st.m > 3; show();
+  const one = await send('T', 'team-' + g, i % 3), two = one === 'ok' && big ? await send('U', 'team-' + g, Math.floor(i / 3)) : one;
+  teamBusy = false;
+  if (one === 'ok' && two === 'ok') { team = i; changing = false; teamNote = ''; store.set('sos-team-' + room + '-' + g, String(i)); }
+  else { teamNote = 'That didn’t save. Check your internet, then tap your team again.'; if (one === 'ok' && team !== null) { team = null; store.del('sos-team-' + room + '-' + g); } }
+  show();
+}
+async function doBuzz() {
+  const key = st && !away && st.b; if (!key || buzz.key === key && buzz.state) return;
+  buzz = { key, state: 'sending', note: '' }; navigator.vibrate && navigator.vibrate(60); show();
+  const got = await send('B', key, 0);
+  if (buzz.key !== key) return;
+  if (got === 'ok') buzz.state = 'in';
+  else { buzz.state = ''; buzz.note = got === 'late' ? 'That buzz came too late.' : 'That buzz didn’t send. Check your internet and tap again.'; }
+  show();
+}
+async function join() { // tells the host this phone is here
+  if (!st || joinedKey === st.g || join.busy) return; join.busy = true; const g = st.g;
+  if (await send('J', 'join-' + g, 0) === 'ok') { joinedKey = g; show(); }
+  join.busy = false;
+}
+
+/* ---- the screen ---- */
+let drawn = '';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+function say(step, title, lines, status, bad) { return { step, title, lines: lines || [], status: status || '', bad: !!bad }; }
+const mm = () => st && (st.y === 'mm' || st.y === 'showdown');
+function screen() {
+  const p = phase(), who = parentNo(), voting = main && main.open && main.key !== 'lobby';
+  if (p === 'moved') return say('New room', 'Scan the new code on the TV', ['The game has moved to a new room. This page can’t follow it, and nothing tapped here counts any more.']);
+  if (p === 'pause') return say('Short break', 'We’ll be right back', ['Keep this page open.']);
+  if (away && (p === 'secret' || p === 'clue' || p === 'tie')) return say('Hold on', 'Waiting for the laptop', ['The host’s laptop is out of touch, so nothing tapped here would reach the game. It comes back by itself, or the host will tell you what to do.']);
+  if (who >= 0 && p === 'secret' && st.k && st.k[who]) {
+    if (ask && ask.key === st.k[who] && ask.open) { const a = A('PQ'[who], ask.key); return Object.assign(say('Your secret pick', ask.text, [], a.note || (a.sent === null ? 'Tap your answer. Everyone sees the question on the TV, but not what you pick.' : 'Your answer is in. You can change it until the host locks it.'), a.bad), { opts: ask.options || [], c: 'PQ'[who], key: ask.key, foot: 'Don’t want to answer? Tell the host to skip it.' }); }
+    return say('Your secret pick', 'Your question is on its way…');
+  }
+  if (voting && !(p === 'lock' && main.key === lockedKey)) {
+    const a = A('main', main.key);
+    const [q, tw] = String(main.text).split(' PLOT TWIST: ');
+    return Object.assign(say(tw ? 'Plot twist! Vote again' : 'Vote now', q, tw ? ['TWIST: ' + tw] : [], a.note || (a.sent === null ? 'Tap one answer. Your vote is private.' : 'Vote received. You can change it until voting closes.'), a.bad), { opts: main.options || [], c: 'main', key: main.key, foot: away ? 'The host’s laptop is out of touch. If the TV shows a new code, scan it.' : '' });
+  }
+  const late = lastNote();
+  if (!st) return say('Welcome', 'You’re in!', ['Keep this page open. Each question appears here by itself.']);
+  if (p === 'basic') {
+    if (cut && cut.parent) return say('Change of plan', 'Answer on the laptop', ['The host will hand you the laptop for your secret pick. This phone can’t send it right now.'].concat(cut.tapped ? ['What you tapped here was not used.'] : []));
+    if (cut && cut.buzz) return say('Change of plan', 'Tell the host your guess', ['BUZZ isn’t working right now. If your team is ready, call out to the host to lock it in.']);
+    return say('Get ready', 'Look at the TV', ['The next question appears here by itself.']);
+  }
+  if (away) return say('Hold on', 'Waiting for the laptop', ['Keep this page open. If the TV shows a new code, scan it.'], late, true);
+  switch (p) {
+    case 'hi': return say('Welcome', team === null ? 'You’re in! Pick your team' : 'You’re all set!', ['Keep this page open. Each question appears here by itself.']);
+    case 'vote': return say('Vote now', 'Here comes the question…');
+    case 'lock': return say('Votes are locked', 'Counting the votes…', [], late, true);
+    case 'twist': return say('Plot twist!', 'Look at the TV', ['Something just changed. You’re about to vote again.'], late, true);
+    case 'huddle': return mm() ? say('Huddle up', 'Will they match?', ['Agree with your team, MATCH or MISMATCH, then tell the host.'], late, true)
+      : st.y === 'kyp' ? say('Huddle up', 'What did the parent-to-be pick?', ['Agree with your team, then tell the host.'], late, true)
+      : say('Votes are locked', 'Huddle with your team', ['What did MOST people pick? Agree on one answer and tell the host.'], late, true);
+    case 'reveal': return say('The big reveal', 'Look at the TV!');
+    case 'done': return say('The big reveal', 'How did your team do?', ['Look at the TV. The next question appears here by itself.']);
+    case 'secret': return who >= 0 ? say('Your secret pick', 'All done for this one', [], late || 'Your answer is locked. Keep it secret!', !!late)
+      : say('Shh…', 'The parents-to-be are choosing', ['The question is on the TV. ' + (st.y === 'kyp' ? 'Next, your team guesses the answer.' : 'Next, your team guesses: will they match?')]);
+    case 'clue': case 'tie': return buzzScreen(p);
+    case 'ans': return say('Baby Brain', 'Look at the TV for the answer');
+    case 'end': return say('That’s the game!', 'Thanks for playing', ['See the final scores on the TV.']);
+    default: return say('Get ready', 'The next question is coming', ['Keep this page open.']);
+  }
+}
+// a late or lost tap stays on screen after the question has gone, so nobody thinks it counted
+function lastNote() { const l = lastNote.of; if (!l) return ''; const a = answers[l]; return a && a.bad && a.note ? a.note : ''; }
+function buzzScreen(p) {
+  const pts = ['150', '100', '50'][st.c] || '50', lock = team === null ? '' : (st.x || '')[team];
+  if (p === 'tie') {
+    if (team === null || lock === 'x') return say('Tie-breaker', 'Look at the TV', [team === null ? 'Tied teams: pick your team below to get the BUZZ button.' : 'Your team can’t buzz right now. Cheer them on!']);
+    if (!st.b) return say('Tie-breaker', buzz.state === 'in' ? 'You buzzed! Look at the TV' : 'Someone buzzed. Look at the TV');
+    return Object.assign(say('Tie-breaker', 'Know it? Hit BUZZ!', ['The first team to buzz gets to answer.'], buzz.key === st.b ? buzz.note : /too late/.test(buzz.note) ? 'That buzz came too late. Buzz again if you know it.' : '', true), { buzz: true });
+  }
+  if (team === null) return say('Baby Brain · clue ' + (st.c + 1), 'What am I?', ['Pick your team below to get the BUZZ button.']);
+  if (lock !== '-') return say('Baby Brain · clue ' + (st.c + 1), 'Your team is locked in!', ['You locked your guess on clue ' + (Number(lock) + 1) + ', for ' + (['150', '100', '50'][lock] || '50') + ' points. Keep it secret.']);
+  const note = buzz.note && buzz.key !== st.b && /too late/.test(buzz.note) ? 'That buzz came too late for the last clue. Buzz again if you’re ready.' : buzz.key === st.b ? buzz.note : '';
+  return Object.assign(say('Baby Brain · clue ' + (st.c + 1), 'What am I?', ['Agree on a guess and write it down. Then BUZZ to lock it in for ' + pts + ' points.'], note, true), { buzz: true });
+}
+function show() {
+  if (!room) return;
+  const s = screen(), who = parentNo();
+  if (s.opts) lastNote.of = s.c + s.key;
+  const sig = JSON.stringify([s, phase(), away, team, teamBusy, teamNote, changing, names, st && st.m, who, st && st.b, buzz, s.opts && A(s.c, s.key)]);
+  $('pcode').innerHTML = me && me.uid && !['basic', 'moved'].includes(phase()) ? 'Phone code <b>' + phoneTag(me.uid).slice(0, 3) + '</b>' : '';
+  const badge = $('badge'); badge.hidden = who < 0 && team === null; badge.textContent = who >= 0 ? 'Parent-to-be' : team !== null ? names[team] || 'Team ' + (team + 1) : '';
+  if (sig === drawn) return; drawn = sig;
+  $('step').textContent = s.step; $('title').textContent = s.title;
+  const stEl = $('status'); stEl.textContent = s.status; stEl.className = s.bad && s.status ? 'bad' : '';
+  const b = $('body'); b.replaceChildren(...s.lines.map(t => el('p', '', t)));
+  if (s.opts) {
+    const a = A(s.c, s.key), cur = a.want !== null ? a.want : a.sent;
+    s.opts.forEach((label, i) => { const o = el('button', 'opt' + (a.want === i ? ' wait' : '')); o.append(el('i', '', 'ABC'[i]), el('span', '', label)); o.setAttribute('aria-pressed', String(cur === i)); o.onclick = () => tap(s.c, s.key, i); b.append(o); });
+    if (s.foot) b.append(el('p', 'quiet', s.foot));
+  }
+  if (s.buzz) {
+    const mineNow = buzz.key === st.b ? buzz.state : '', o = el('button', 'buzz', mineNow === 'sending' ? 'Sending…' : mineNow === 'in' ? 'Buzzed!' : st.b ? 'BUZZ' : 'Listen…');
+    o.disabled = !st.b || !!mineNow; o.onclick = doBuzz; b.append(o);
+  }
+  drawTeam(s);
+}
+function drawTeam(s) {
+  const box = $('team'); box.replaceChildren();
+  if (!st || !st.m || !names.length || ['end', 'basic', 'moved'].includes(phase()) || away || (s.c && s.c !== 'main')) return;
+  const live = phase() === 'clue' || phase() === 'tie';
+  if (team !== null && !changing) {
+    if (live || s.opts) return;
+    const p = el('p', 'quiet', 'You’re on ' + names[team] + '. '), c = el('button', 'link', 'Change team'); c.onclick = () => { changing = true; show(); }; p.append(c); box.append(p); return;
+  }
+  const d = el('div', 'teams'); d.append(el('h2', '', team === null ? 'Which team are you on?' : 'Change to which team?'));
+  const g = el('div', 'tg'); names.slice(0, st.m).forEach((n, i) => { const o = el('button', '', n); o.setAttribute('aria-pressed', String(team === i)); o.disabled = teamBusy; o.onclick = () => pickTeam(i); g.append(o); });
+  d.append(g); if (teamNote) d.append(el('p', /didn/.test(teamNote) ? 'bad' : 'quiet', teamNote)); box.append(d);
+}
+
+/* ---- keeping up with the game ---- */
+function applyStatus(r) {
+  if (!r || typeof r.text !== 'string') return;
+  let n; try { n = JSON.parse(r.text); } catch { return; }
+  if (!n || n.v !== 1 || !n.g) return;
+  const was = st, wasParent = parentNo(); heard(r); st = n;
+  if (n.p === 'basic' && was && was.g === n.g && !['basic', 'moved'].includes(was.p)) { const k = wasParent >= 0 && was.p === 'secret' && was.k && was.k[wasParent]; cut = { parent: wasParent >= 0, tapped: !!(k && answers['PQ'[wasParent] + k] && (answers['PQ'[wasParent] + k].sent !== null || answers['PQ'[wasParent] + k].want !== null)), buzz: wasParent < 0 && (was.p === 'clue' || was.p === 'tie') && !/^\d$/.test((was.x || '')[team] || '') }; }
+  else if (n.p !== 'basic') cut = null; if (n.p === 'lock' && (!was || was.p !== 'lock')) lockedKey = main && main.key || '';
+  names = (r.options || []).join('\n').split('\n').filter((x, i) => i < n.m);
+  if (!was || was.g !== n.g) { const t = store.get('sos-team-' + room + '-' + n.g); team = t === null || Number(t) >= n.m ? null : Number(t); changing = false; teamNote = ''; buzz = { key: '', state: '', note: '' }; lastNote.of = null; }
+  if (was && (was.p !== n.p || was.n !== n.n) && ['hi', 'done', 'wait', 'end', 'clue'].includes(n.p)) lastNote.of = null;
+  if (/^(snug|neutral|gingham|blush|coed)$/.test(n.l)) document.documentElement.dataset.look = n.l;
+  if (!['basic', 'moved'].includes(n.p)) join();
+  if (!was || JSON.stringify(was) !== JSON.stringify(n)) refresh();
+  show();
+}
+let busyRead = false, again = false;
+// The vote itself is always read from the main room, so a question still arrives if a status message is lost.
+async function refresh() {
+  if (!room) return; if (busyRead) { again = true; return; } busyRead = true;
+  try {
+    const who = parentNo(), jobs = [readRound('main')];
+    if (who >= 0 && phase() === 'secret' && st.k && st.k[who]) jobs.push(readRound('PQ'[who]));
+    if (!streaming) jobs.push(readRound('S').then(r => { setTimeout(() => applyStatus(r), 0); }));
+    const got = await Promise.all(jobs); if (cut && got[0] && got[0].open && got[0].key !== (main && main.key)) cut = null;
+    main = got[0]; if (jobs.length > 1 && got[1] && got[1].key) ask = got[1];
+    lastGood = Date.now(); $('net').hidden = true;
+  } catch { if (Date.now() - lastGood > 6000) $('net').hidden = false; }
+  busyRead = false; show(); if (again) { again = false; refresh(); }
+}
+function listen() {
+  try {
+    const es = new EventSource(DB + '/hostrooms/' + R('S') + '/round.json');
+    es.addEventListener('put', ev => { streaming = true; try { const d = JSON.parse(ev.data); if (d.path === '/') applyStatus(d.data); else refreshStatus(); } catch {} });
+    es.addEventListener('patch', refreshStatus);
+    es.onerror = () => { streaming = false; if (es.readyState === 2) { es.close(); setTimeout(listen, 5000); } };
+  } catch {}
+}
+const refreshStatus = () => readRound('S').then(applyStatus).catch(() => {});
+let ticks = 0;
+function tick() { // every second: quick while something is about to change, gentle otherwise
+  ticks++;
+  const p = phase(), due = p === 'vote' && !(main && main.open) || (p === 'secret' && parentNo() >= 0 && (!ask || !st.k || ask.key !== st.k[parentNo()])) ? 1 : parentNo() >= 0 && p === 'secret' ? 2 : streaming ? 4 : 2;
+  if (ticks % due === 0) refresh();
+  if (ticks % 5 === 0 && !['basic', 'moved'].includes(p)) join();
+  if (ticks % 20 === 0) refreshStatus(); // is the laptop still there?
+}
+if (!room) {
+  $('step').textContent = 'Join the game'; $('title').textContent = 'Enter your room code'; $('status').textContent = 'It’s the 6-character code on the big screen.';
+  const f = document.createElement('form'); f.innerHTML = '<input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="Room code" placeholder="ABC123"><button class="go" type="submit">Join the game</button>';
+  f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 6) location.search = '?r=' + c; else $('status').textContent = 'Room codes have 6 letters and numbers.'; };
+  $('body').append(f);
+} else {
+  $('room').textContent = 'Room ' + room;
+  lastGood = Date.now();
+  listen(); refresh(); refreshStatus();
+  token().then(() => { show(); join(); refresh(); }).catch(() => {});
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); refreshStatus(); } });
+}
+</script>
+</body>
+</html>
