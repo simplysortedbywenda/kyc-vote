@@ -32,6 +32,10 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .opt i{font-style:normal;flex:none;width:2.1rem;height:2.1rem;display:grid;place-items:center;border-radius:50%;background:var(--a1);color:#1b2636;font-weight:900}
 .opt[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
 .opt.wait{opacity:.65}
+.read{border-top:2px dashed var(--line);margin-top:.8rem;padding-top:.7rem;overflow-wrap:anywhere}
+.read h2{font-size:1.25rem;line-height:1.25;margin:0 0 .6rem}
+.choice{display:flex;gap:.8rem;margin:.5rem 0;font-size:1.08rem}
+.choice .let{flex:none;width:1.1rem;font-weight:900}
 .opt:disabled{cursor:default}
 button:focus-visible,input:focus-visible{outline:4px solid var(--a2);outline-offset:2px}
 .teams{border-top:2px dashed var(--line);margin-top:1rem;padding-top:.7rem}
@@ -74,6 +78,12 @@ const SIGNUP = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp', TOKE
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 const room = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+
+/* ---- the names on the TV ----
+   They come in the part of the scanned address after the #, which a browser never sends anywhere. Kept on this phone only. */
+let who2 = null;
+try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get('n')) store.set('sos-names-' + room, JSON.stringify({ n: h.get('n').slice(0, 70), b: (h.get('b') || '').slice(0, 30) })); who2 = JSON.parse(store.get('sos-names-' + room) || 'null'); } catch {}
+function named(s) { const p = who2 && who2.n || 'the parents-to-be', b = who2 && who2.b || 'the baby'; return String(s).split('{parents}').join(p).split('{Baby}').join(b.charAt(0).toUpperCase() + b.slice(1)).split('{baby}').join(b); }
 
 /* ---- one anonymous sign-in for everything this phone sends ---- */
 let siteKey = '', me = null, signing = null;
@@ -184,6 +194,18 @@ async function join() { // tells the host this phone is here
 /* ---- the screen ---- */
 let drawn = '';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const withTeam = s => s + (team !== null && names[team] ? ' • ' + names[team] : '');
+/* The question to talk about, for reading only. Only the one that belongs to this very round counts; anything older is ignored. */
+function huddle() {
+  const p = phase(); if (!main || main.open || !st || !st.g) return null;
+  const m = /^hud-(.+?)-(\d+)-([cmk])-/.exec(main.key || ''); if (!m || m[1] !== st.g || !(p === 'basic' || p === 'huddle' && Number(m[2]) === st.n)) return null;
+  return { kind: m[3], read: reading(main) };
+}
+function reading(r) { const [q, tw] = named(r.text).split(' PLOT TWIST: '); return { q, tw: tw || '', options: (r.options || []).map(named) }; }
+function huddleScreen(h, late) {
+  const ask = h.kind === 'm' ? 'Did the parents match or mismatch? Agree with your team, then tell the host.' : h.kind === 'k' ? 'What did the parent-to-be pick? Agree on one and tell the host.' : 'Which answer got the most votes? Agree on one and tell the host.';
+  return Object.assign(say(withTeam(h.kind === 'c' ? 'Votes locked' : 'Answers locked'), 'Huddle with your team', [ask], late, true), { read: h.read, foot: away ? 'The host’s laptop is out of touch. If the TV shows a new code, scan it.' : '' });
+}
 function say(step, title, lines, status, bad) { return { step, title, lines: lines || [], status: status || '', bad: !!bad }; }
 const mm = () => st && (st.y === 'mm' || st.y === 'showdown');
 function screen() {
@@ -203,15 +225,21 @@ function screen() {
   const late = lastNote();
   if (!st) return say('Welcome', 'You’re in!', ['Keep this page open. Each question appears here by itself.']);
   if (p === 'basic') {
-    if (cut && cut.parent) return say('Change of plan', 'Answer on the laptop', ['The host will hand you the laptop for your secret pick. This phone can’t send it right now.'].concat(cut.tapped ? ['What you tapped here was not used.'] : []));
+    // which parent this phone was, and what the laptop still needs from them; an older laptop version sends no q
+    const i = st.q && me && me.uid ? st.q.indexOf(phoneTag(me.uid)) : -1, w = i >= 0 ? st.w[i] : '';
+    if (w === 'l') return say('Your secret pick', 'Your answer is locked. No further action needed.');
+    if (w === 'w') { const a = st.u[i] ? A('PQ'[i], st.u[i]) : {}, tapped = st.u[i] && (a.sent !== null || a.want !== null || a.bad); return say('Change of plan', tapped ? 'Your tap wasn’t used. Answer on the laptop.' : 'Answer on the laptop', ['The host will hand you the laptop for your secret pick. This phone can’t send it right now.']); }
+    const h = huddle(); if (h) return huddleScreen(h, late);
+    if (st.q === undefined && cut && cut.parent) return say('Change of plan', 'Answer on the laptop', ['The host will hand you the laptop for your secret pick. This phone can’t send it right now.'].concat(cut.tapped ? ['What you tapped here was not used.'] : []));
     if (cut && cut.buzz) return say('Change of plan', 'Tell the host your guess', ['BUZZ isn’t working right now. If your team is ready, call out to the host to lock it in.']);
     return say('Get ready', 'Look at the TV', ['The next question appears here by itself.']);
   }
+  if (p === 'huddle') { const h = huddle(); if (h) return huddleScreen(h, late); }
   if (away) return say('Hold on', 'Waiting for the laptop', ['Keep this page open. If the TV shows a new code, scan it.'], late, true);
   switch (p) {
     case 'hi': return say('Welcome', team === null ? 'You’re in! Pick your team' : 'You’re all set!', ['Keep this page open. Each question appears here by itself.']);
     case 'vote': return say('Vote now', 'Here comes the question…');
-    case 'lock': return say('Votes are locked', 'Counting the votes…', [], late, true);
+    case 'lock': return Object.assign(say(withTeam('Votes locked'), 'Counting the votes…', [], late, true), main && (main.key + '_').startsWith(st.g + '_' + st.n + '_') && String(main.text).trim() ? { read: reading(main) } : {});
     case 'twist': return say('Plot twist!', 'Look at the TV', ['Something just changed. You’re about to vote again.'], late, true);
     case 'huddle': return mm() ? say('Huddle up', 'Will they match?', ['Agree with your team, MATCH or MISMATCH, then tell the host.'], late, true)
       : st.y === 'kyp' ? say('Huddle up', 'What did the parent-to-be pick?', ['Agree with your team, then tell the host.'], late, true)
@@ -255,6 +283,11 @@ function show() {
     const a = A(s.c, s.key), cur = a.want !== null ? a.want : a.sent;
     s.opts.forEach((label, i) => { const o = el('button', 'opt' + (a.want === i ? ' wait' : '')); o.append(el('i', '', 'ABC'[i]), el('span', '', label)); o.setAttribute('aria-pressed', String(cur === i)); o.onclick = () => tap(s.c, s.key, i); b.append(o); });
     if (s.foot) b.append(el('p', 'quiet', s.foot));
+  }
+  if (s.read) { // plain words: nothing here can be tapped, and nothing marks what this phone chose
+    const q = el('div', 'read'); q.append(el('h2', '', s.read.q)); if (s.read.tw) q.append(el('p', '', 'TWIST: ' + s.read.tw));
+    s.read.options.forEach((label, i) => { const o = el('p', 'choice'); o.append(el('span', 'let', 'ABC'[i]), el('span', '', label)); q.append(o); });
+    b.append(q); if (s.foot) b.append(el('p', 'quiet', s.foot));
   }
   if (s.buzz) {
     const mineNow = buzz.key === st.b ? buzz.state : '', o = el('button', 'buzz', mineNow === 'sending' ? 'Sending…' : mineNow === 'in' ? 'Buzzed!' : st.b ? 'BUZZ' : 'Listen…');
@@ -314,11 +347,12 @@ function listen() {
   } catch {}
 }
 const refreshStatus = () => readRound('S').then(applyStatus).catch(() => {});
-let ticks = 0;
+let ticks = 0, hudWait = 0;
 function tick() { // every second: quick while something is about to change, gentle otherwise
   ticks++;
   const p = phase(), due = p === 'vote' && !(main && main.open) || (p === 'secret' && parentNo() >= 0 && (!ask || !st.k || ask.key !== st.k[parentNo()])) ? 1 : parentNo() >= 0 && p === 'secret' ? 2 : streaming ? 4 : 2;
-  if (ticks % due === 0) refresh();
+  hudWait = p === 'huddle' && !huddle() ? hudWait + 1 : 0; // the question is on its way: look every second at first (an older game never sends it)
+  if (ticks % due === 0 || hudWait > 0 && hudWait < 10) refresh();
   if (ticks % 5 === 0 && !['basic', 'moved'].includes(p)) join();
   if (ticks % 20 === 0) refreshStatus(); // is the laptop still there?
 }
